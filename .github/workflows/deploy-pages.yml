@@ -68,7 +68,7 @@ jobs:
             }
             if (!latest) process.exit(1);
             process.stdout.write(`${latest.tag}\t${latest.publishedAt}`);
-          '")"
+          ')"
           IFS=$'\t' read -r LATEST_TAG PUBLISHED_AT <<< "$LATEST_RELEASE"
           VERSION="${LATEST_TAG#v}"
           VSIX_FILE="d2-preview-$VERSION.vsix"
