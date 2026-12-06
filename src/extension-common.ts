@@ -56,7 +56,10 @@ export function activate(context: vscode.ExtensionContext): void {
       previewProvider.onActiveEditorChanged(editor),
     ),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('d2.preview.scrollZoom')) {
+      if (
+        event.affectsConfiguration('d2.preview.scrollZoom') ||
+        event.affectsConfiguration('d2.preview.scrollZoomStep')
+      ) {
         previewProvider.updateScrollZoom();
       }
       const optionSections = [

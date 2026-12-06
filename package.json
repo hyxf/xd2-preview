@@ -176,12 +176,20 @@
       ]
     },
     "configuration": {
-      "title": "D2 Preview",
+      "title": "xD2",
       "properties": {
         "d2.preview.scrollZoom": {
           "type": "boolean",
           "default": false,
           "description": "Allow mouse wheel zooming over D2 diagrams."
+        },
+        "d2.preview.scrollZoomStep": {
+          "type": "number",
+          "default": 0.02,
+          "minimum": 0.005,
+          "maximum": 0.1,
+          "step": 0.005,
+          "description": "Mouse wheel zoom step. Lower values reduce sensitivity; 0.02 is about 0.7% per wheel event."
         },
         "d2.preview.theme": {
           "type": [

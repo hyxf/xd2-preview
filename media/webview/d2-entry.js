@@ -76,6 +76,10 @@ window.addEventListener('DOMContentLoaded', () => {
   let sourceUri = '';
   let sourceRevision;
   let scrollZoomEnabled = viewport.dataset.scrollZoom === 'true';
+  let wheelZoomStep = Number(viewport.dataset.scrollZoomStep);
+  if (!Number.isFinite(wheelZoomStep) || wheelZoomStep <= 0) {
+    wheelZoomStep = 0.02;
+  }
   let panEnabled = true;
   let panzoom;
   let renderVersion = 0;
@@ -138,7 +142,8 @@ window.addEventListener('DOMContentLoaded', () => {
     viewport.addEventListener(
       'wheel',
       (event) => {
-        if (scrollZoomEnabled) panzoom.zoomWithWheel(event, { step: 0.1 });
+        if (scrollZoomEnabled)
+          panzoom.zoomWithWheel(event, { step: wheelZoomStep });
       },
       { passive: false },
     );
@@ -512,11 +517,22 @@ window.addEventListener('DOMContentLoaded', () => {
       if (sourceChanged) showLoading();
     } else if (
       event.data?.command === 'updateScrollZoom' &&
-      typeof event.data.enabled === 'boolean'
+      (typeof event.data.enabled === 'boolean' ||
+        typeof event.data.step === 'number')
     ) {
-      scrollZoomEnabled = event.data.enabled;
-      viewport.dataset.scrollZoom = String(scrollZoomEnabled);
-      showScrollZoom();
+      if (typeof event.data.enabled === 'boolean') {
+        scrollZoomEnabled = event.data.enabled;
+        viewport.dataset.scrollZoom = String(scrollZoomEnabled);
+        showScrollZoom();
+      }
+      if (
+        typeof event.data.step === 'number' &&
+        Number.isFinite(event.data.step) &&
+        event.data.step >= 0.005 &&
+        event.data.step <= 0.1
+      ) {
+        wheelZoomStep = event.data.step;
+      }
     } else if (
       event.data?.command === 'updateOptions' &&
       event.data.sourceUri === sourceUri &&

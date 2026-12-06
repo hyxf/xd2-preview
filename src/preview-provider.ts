@@ -46,6 +46,13 @@ function scrollZoomEnabled(): boolean {
     .get<boolean>('scrollZoom', false);
 }
 
+function scrollZoomStep(): number {
+  const step = vscode.workspace
+    .getConfiguration('d2.preview')
+    .get<number>('scrollZoomStep', 0.02);
+  return Number.isFinite(step) && step >= 0.005 && step <= 0.1 ? step : 0.02;
+}
+
 function previewOptions(
   sourceUri: vscode.Uri,
   override: PreviewOverride | undefined,
@@ -274,13 +281,19 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
 
   public updateScrollZoom(): void {
     const enabled = scrollZoomEnabled();
+    const step = scrollZoomStep();
     for (const panel of this.panels.values()) {
-      void panel.webview.postMessage({ command: 'updateScrollZoom', enabled });
+      void panel.webview.postMessage({
+        command: 'updateScrollZoom',
+        enabled,
+        step,
+      });
     }
     if (this.sidePanel) {
       void this.sidePanel.webview.postMessage({
         command: 'updateScrollZoom',
         enabled,
+        step,
       });
     }
   }
@@ -586,13 +599,14 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
       .map(() => Math.random().toString(36)[2])
       .join('');
     const scrollZoom = scrollZoomEnabled();
+    const wheelZoomStep = scrollZoomStep();
     const dark =
       vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark ||
       vscode.window.activeColorTheme.kind ===
         vscode.ColorThemeKind.HighContrast;
     const icon =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 4-2 6-6 6h-2c-2 0-3-1-4-3l-3-4c-1-2 1-3 2-2l1 1"/></svg>';
-    target.webview.html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src ${target.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}' ${target.webview.cspSource} 'wasm-unsafe-eval'; worker-src blob:; font-src ${target.webview.cspSource} data:;"><link rel="stylesheet" href="${style}"><script nonce="${nonce}" defer src="${script}"></script></head><body data-theme="${dark ? 'dark' : 'light'}"><main id="viewport" data-scroll-zoom="${scrollZoom}"><div id="diagram" aria-live="polite"><div class="render-status" role="status">正在渲染 D2 图表…</div></div></main><div class="view-controls"><button id="pan" title="关闭拖动" aria-label="关闭拖动" aria-pressed="true">${icon}</button><button id="reset" title="重置视图" aria-label="重置视图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v3m11-3h3v3M5 17v3h3m11-3v3h-3"/></svg></button><button id="zoom-out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M5 10h10m1 6 6 6"/></svg></button><button id="zoom-in" title="放大" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M5 10h10m-5-5v10m6 1 6 6"/></svg></button><span id="zoom-label">100%</span><div class="more-control"><button id="more-toggle" title="更多" aria-label="更多" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button><div id="more-menu" hidden><div class="more-item"><button id="scroll-zoom-toggle" title="滚轮缩放" aria-label="滚轮缩放" aria-expanded="false">滚轮缩放</button><div id="scroll-zoom-menu" hidden></div></div><div class="more-item"><button id="export" title="导出图表" aria-label="导出图表" aria-expanded="false">导出⌄</button><div id="export-menu" hidden><button data-format="png">PNG 图片</button><button data-format="svg">SVG 图片</button></div></div></div></div></div></body></html>`;
+    target.webview.html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src ${target.webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}' ${target.webview.cspSource} 'wasm-unsafe-eval'; worker-src blob:; font-src ${target.webview.cspSource} data:;"><link rel="stylesheet" href="${style}"><script nonce="${nonce}" defer src="${script}"></script></head><body data-theme="${dark ? 'dark' : 'light'}"><main id="viewport" data-scroll-zoom="${scrollZoom}" data-scroll-zoom-step="${wheelZoomStep}"><div id="diagram" aria-live="polite"><div class="render-status" role="status">正在渲染 D2 图表…</div></div></main><div class="view-controls"><button id="pan" title="关闭拖动" aria-label="关闭拖动" aria-pressed="true">${icon}</button><button id="reset" title="重置视图" aria-label="重置视图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v3m11-3h3v3M5 17v3h3m11-3v3h-3"/></svg></button><button id="zoom-out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M5 10h10m1 6 6 6"/></svg></button><button id="zoom-in" title="放大" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M5 10h10m-5-5v10m6 1 6 6"/></svg></button><span id="zoom-label">100%</span><div class="more-control"><button id="more-toggle" title="更多" aria-label="更多" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button><div id="more-menu" hidden><div class="more-item"><button id="scroll-zoom-toggle" title="滚轮缩放" aria-label="滚轮缩放" aria-expanded="false">滚轮缩放</button><div id="scroll-zoom-menu" hidden></div></div><div class="more-item"><button id="export" title="导出图表" aria-label="导出图表" aria-expanded="false">导出⌄</button><div id="export-menu" hidden><button data-format="png">PNG 图片</button><button data-format="svg">SVG 图片</button></div></div></div></div></div></body></html>`;
   }
 
   private async syncTarget(
