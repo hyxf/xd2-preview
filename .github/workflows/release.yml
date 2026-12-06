@@ -1,4 +1,4 @@
-name: Release xD2 Preview VSIX
+name: Release VSIX
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           VERSION="${TAG_NAME#v}"
-          if ! node -e 'if (!/^\d+\.\d+\.\d+$/.test(process.argv[1])) process.exit(1);' "$VERSION"; then
+          if ! node -e 'const semver = require("semver"); const version = semver.valid(process.argv[1]); if (version !== process.argv[1] || semver.prerelease(version)) process.exit(1);' "$VERSION"; then
             echo "Stable release tags must use a stable semantic version prefixed with v (for example, v1.2.3)." >&2
             exit 1
           fi
@@ -60,6 +60,32 @@ jobs:
         env:
           VSIX_FILE: dist/d2-preview-${{ steps.version.outputs.version }}.vsix
         run: sha256sum "$VSIX_FILE" > dist/checksums.txt
+
+      - name: Generate update manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VSIX_FILE: dist/d2-preview-${{ steps.version.outputs.version }}.vsix
+          MINIMUM_SUPPORTED_VERSION: ${{ vars.XD2_MINIMUM_SUPPORTED_VERSION || '0.0.0' }}
+        run: |
+          if ! node -e 'const semver = require("semver"); if (semver.valid(process.argv[1]) !== process.argv[1]) process.exit(1);' "$MINIMUM_SUPPORTED_VERSION"; then
+            echo "XD2_MINIMUM_SUPPORTED_VERSION must be a valid semantic version." >&2
+            exit 1
+          fi
+          SHA256="$(sha256sum "$VSIX_FILE" | awk '{print $1}')"
+          mkdir -p pages/update
+          jq -n \
+            --arg version "$VERSION" \
+            --arg minimumSupportedVersion "$MINIMUM_SUPPORTED_VERSION" \
+            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg sha256 "$SHA256" \
+            '{schemaVersion: 1, channel: "stable", latestVersion: $version, minimumSupportedVersion: $minimumSupportedVersion, publishedAt: $publishedAt, releaseNotes: ("https://github.com/hyxf/xd2-preview/releases/tag/v" + $version), download: {url: ("https://github.com/hyxf/xd2-preview/releases/download/v" + $version + "/d2-preview-" + $version + ".vsix"), fileName: ("d2-preview-" + $version + ".vsix"), sha256: $sha256}, compatibility: {vscode: ">=1.106.0"}}' \
+            > pages/update/stable.json
+
+      - name: Upload update metadata
+        uses: actions/upload-artifact@v5
+        with:
+          name: update-pages
+          path: pages
 
       - name: Create GitHub Release
         env:

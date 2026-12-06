@@ -1,6 +1,6 @@
 {
   "name": "d2-preview",
-  "displayName": "xD2 Preview",
+  "displayName": "xD2",
   "version": "0.0.2",
   "description": "A lightweight VS Code D2 diagram preview for .d2 files.",
   "categories": [
@@ -12,9 +12,9 @@
     "preview"
   ],
   "bugs": {
-    "url": "https://github.com/hyxf/xmermaid-preview/issues"
+    "url": "https://github.com/hyxf/xd2-preview/issues"
   },
-  "repository": "https://github.com/hyxf/xmermaid-preview",
+  "repository": "https://github.com/hyxf/xd2-preview",
   "license": "MIT",
   "contributors": [
     "hyxf"
@@ -22,6 +22,9 @@
   "publisher": "hyxf",
   "packageManager": "pnpm@12.21.0",
   "main": "./out/native/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "scripts": {
     "build": "node scripts/build.js",
     "start": "node scripts/run-d2-preview.js",
@@ -86,6 +89,10 @@
         "command": "xd2-preview.popOutSidePanelPreviewToEditor",
         "title": "xD2: Open xD2 in Editor Tab",
         "icon": "$(link-external)"
+      },
+      {
+        "command": "xd2-preview.checkForUpdates",
+        "title": "xD2: Check for Updates"
       }
     ],
     "keybindings": [
@@ -178,6 +185,16 @@
     "configuration": {
       "title": "xD2",
       "properties": {
+        "d2Preview.update.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable xD2 update checks."
+        },
+        "d2Preview.update.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for xD2 updates after startup at most once every 24 hours."
+        },
         "d2.preview.scrollZoom": {
           "type": "boolean",
           "default": false,
@@ -226,11 +243,13 @@
   },
   "dependencies": {
     "@d2lang/d2": "0.3.0",
-    "@panzoom/panzoom": "^4.6.2"
+    "@panzoom/panzoom": "^4.6.2",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@eslint/js": "^9",
     "@types/node": "^25.6.0",
+    "@types/semver": "^7.8.0",
     "@types/vscode": "1.82.0",
     "esbuild": "^0.25.0",
     "eslint": "^9",
