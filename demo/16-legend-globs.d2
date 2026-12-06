@@ -1,0 +1,30 @@
+# 通过 d2-legend 声明图例，使用 glob 批量设置节点样式
+vars: {
+  d2-legend: {
+    service: {
+      label: Microservice
+      style.fill: "#dbeafe"
+    }
+    database: Database {
+      shape: cylinder
+      style.stroke-dash: 2
+    }
+    service -> database: Replication link {
+      style.stroke: "#16a34a"
+      style.stroke-dash: 2
+    }
+  }
+}
+
+api-1: Order API
+api-2: Billing API
+worker: Event worker
+postgres: PostgreSQL {shape: cylinder}
+
+api-1 -> postgres
+api-2 -> postgres
+worker -> postgres
+
+*.style.fill: "#dbeafe"
+postgres.style.stroke-dash: 2
+api-1 -> postgres: primary writes {style.stroke: "#16a34a"; style.stroke-dash: 2}

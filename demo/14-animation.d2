@@ -1,0 +1,24 @@
+# 单画板内的动画样式和沿连接移动的图标
+direction: right
+
+git: Git repository
+ci: CI runner
+registry: Image registry
+alerts: Build alerts
+
+git -> ci: commits {
+  icon.shape: diamond
+  icon.style.animated: 2/s
+  style.stroke: "#7045a1"
+}
+ci -> registry: artifacts {
+  icon.shape: square
+  icon.style.animated: 1500ms
+  style.stroke: "#315bb0"
+}
+ci -> alerts: failures {
+  icon.shape: triangle
+  icon.style.animated: true
+  style.stroke: "#d97706"
+}
+registry.style.animated: true

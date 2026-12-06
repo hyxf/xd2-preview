@@ -1,0 +1,30 @@
+# 变量替换和 D2 源码配置
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+  }
+  product: "Order Platform"
+  colors: {
+    primary: "#2563eb"
+    success: "#16a34a"
+    warning: "#d97706"
+  }
+}
+
+title: ${product} {
+  shape: text
+  style.font-size: 26
+  style.bold: true
+}
+
+client: Web client {style.fill: ${colors.primary}}
+api: Order API {style.fill: ${colors.primary}}
+queue: Orders topic {shape: queue; style.fill: ${colors.warning}}
+worker: Billing worker {style.fill: ${colors.success}}
+database: Orders database {shape: cylinder; style.fill: ${colors.success}}
+
+client -> api: HTTPS
+api -> queue: publish
+queue -> worker: consume
+worker -> database: commit

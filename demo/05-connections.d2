@@ -1,0 +1,27 @@
+# 连接方向、链式连接、标签、箭头端点和线型
+direction: right
+
+browser: Browser
+gateway: API gateway
+queue: Event queue {shape: queue}
+worker: Worker
+database: Database {shape: cylinder}
+replica: Read replica {shape: cylinder}
+
+browser -> gateway: request
+gateway -> queue -> worker: publish / consume
+worker -> database: persist {
+  style.stroke: "#2563eb"
+  style.stroke-width: 3
+}
+database <-> replica: replication {
+  style.stroke-dash: 5
+  style.stroke: "#64748b"
+}
+replica <- gateway: read traffic
+
+gateway -> worker: retry {
+  source-arrowhead.shape: diamond
+  target-arrowhead.shape: triangle
+  style.stroke: "#d97706"
+}

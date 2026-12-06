@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph Client[客户端]
+    browser[浏览器]
+  end
+
+  subgraph Services[服务端]
+    api[API 服务]
+    queue[(消息队列)]
+    worker[后台 Worker]
+    database[(数据库)]
+  end
+
+  browser -->|HTTPS 请求| api
+  api -->|提交任务| queue
+  queue -->|消费任务| worker
+  worker -->|读写数据| database
+  worker -.->|失败后重试| queue
+
+  classDef client fill:#e8f1ff,stroke:#3973c6,color:#142b4d
+  classDef service fill:#e8f7ef,stroke:#33845b,color:#173d29
+  classDef storage fill:#fff3d6,stroke:#bb8420,color:#4a3510
+  class browser client
+  class api,worker service
+  class queue,database storage

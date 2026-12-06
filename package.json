@@ -1,0 +1,322 @@
+{
+  "name": "d2-preview",
+  "displayName": "xD2 Preview",
+  "version": "0.1.3",
+  "description": "A lightweight VS Code D2 diagram preview for .d2 files.",
+  "categories": [
+    "Visualization"
+  ],
+  "keywords": [
+    "d2",
+    "diagram",
+    "preview"
+  ],
+  "bugs": {
+    "url": "https://github.com/hyxf/xmermaid-preview/issues"
+  },
+  "repository": "https://github.com/hyxf/xmermaid-preview",
+  "license": "MIT",
+  "contributors": [
+    "hyxf"
+  ],
+  "publisher": "hyxf",
+  "packageManager": "pnpm@12.21.0",
+  "main": "./out/native/extension.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/run-d2-preview.js",
+    "build:icon": "magick -background none media/d2-preview.svg -resize 128x128 media/d2-preview.png",
+    "package:extension": "mkdir -p dist && pnpm dlx @vscode/vsce package --no-dependencies --out dist/d2-preview-$npm_package_version.vsix",
+    "check:all": "pnpm check:eslint && pnpm check:prettier && pnpm check:tsc",
+    "check:eslint": "eslint \"**/*\"",
+    "check:prettier": "prettier --check \"src/**/*.{ts,js}\" \"scripts/**/*.js\" \"media/webview/**/*.{js,css,html}\" package.json tsconfig.json \".github/workflows/*.yml\"",
+    "fix:all": "pnpm fix:eslint && pnpm fix:prettier",
+    "fix:eslint": "eslint --fix \"**/*\"",
+    "format": "prettier --write \"src/**/*.{ts,js}\" \"scripts/**/*.js\" \"media/webview/**/*.{js,css,html}\" package.json tsconfig.json \".github/workflows/*.yml\"",
+    "vscode:prepublish": "pnpm build",
+    "watch": "node scripts/build.js --watch",
+    "check:tsc": "tsc --noEmit"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "xd2-preview.openPreviewToTheSide",
+        "title": "xD2 Preview: Open Preview to the Side",
+        "icon": {
+          "light": "./media/preview-right-light.svg",
+          "dark": "./media/preview-right-dark.svg"
+        }
+      },
+      {
+        "command": "xd2-preview.openPreview",
+        "title": "xD2 Preview: Open Preview",
+        "icon": {
+          "light": "./media/preview-right-light.svg",
+          "dark": "./media/preview-right-dark.svg"
+        }
+      },
+      {
+        "command": "xd2-preview.openPreviewInSidePanel",
+        "title": "xD2 Preview: Open Preview in Side Panel",
+        "icon": {
+          "light": "./media/side-panel-preview-light.svg",
+          "dark": "./media/side-panel-preview-dark.svg"
+        }
+      },
+      {
+        "command": "xd2-preview.toggleSidePanelPreviewLock",
+        "title": "xD2: Toggle Side Panel Preview Lock"
+      },
+      {
+        "command": "xd2-preview.lockSidePanelPreview",
+        "title": "xD2: Lock Side Panel Preview",
+        "icon": "$(unlock)"
+      },
+      {
+        "command": "xd2-preview.unlockSidePanelPreview",
+        "title": "xD2: Unlock Side Panel Preview",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "xd2-preview.refreshSidePanelPreview",
+        "title": "xD2: Refresh Side Panel Preview",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "xd2-preview.popOutSidePanelPreviewToEditor",
+        "title": "xD2: Open xD2 in Editor Tab",
+        "icon": "$(link-external)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "xd2-preview.openPreviewToTheSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "resourceExtname == .d2 || editorLangId == d2"
+      },
+      {
+        "command": "xd2-preview.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "resourceExtname == .d2 || editorLangId == d2"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "xd2-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .d2 || resourceLangId == d2",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "xd2-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .d2 || editorLangId == d2",
+          "group": "xd2-preview"
+        },
+        {
+          "command": "xd2-preview.openPreviewToTheSide",
+          "when": "resourceExtname == .d2 || editorLangId == d2",
+          "group": "xd2-preview"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "xd2-preview.openPreviewToTheSide",
+          "when": "resourceExtname == .d2 || editorLangId == d2",
+          "group": "navigation"
+        },
+        {
+          "command": "xd2-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .d2 || editorLangId == d2",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "xd2-preview.lockSidePanelPreview",
+          "when": "view =~ /^xd2-preview\\.sidePanelView$/ && xd2-preview.sidePanelHasSource && !xd2-preview.sidePanelLocked",
+          "group": "navigation@1"
+        },
+        {
+          "command": "xd2-preview.unlockSidePanelPreview",
+          "when": "view =~ /^xd2-preview\\.sidePanelView$/ && xd2-preview.sidePanelLocked",
+          "group": "navigation@1"
+        },
+        {
+          "command": "xd2-preview.refreshSidePanelPreview",
+          "when": "view =~ /^xd2-preview\\.sidePanelView$/ && xd2-preview.sidePanelHasSource",
+          "group": "navigation@2"
+        },
+        {
+          "command": "xd2-preview.popOutSidePanelPreviewToEditor",
+          "when": "view =~ /^xd2-preview\\.sidePanelView$/ && xd2-preview.sidePanelHasSource",
+          "group": "navigation@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "xd2-preview.lockSidePanelPreview",
+          "when": "false"
+        },
+        {
+          "command": "xd2-preview.unlockSidePanelPreview",
+          "when": "false"
+        },
+        {
+          "command": "xd2-preview.refreshSidePanelPreview",
+          "when": "xd2-preview.sidePanelHasSource"
+        },
+        {
+          "command": "xd2-preview.popOutSidePanelPreviewToEditor",
+          "when": "xd2-preview.sidePanelHasSource"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "D2 Preview",
+      "properties": {
+        "d2.preview.scrollZoom": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow mouse wheel zooming over D2 diagrams."
+        },
+        "d2.preview.theme": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null,
+          "enum": [
+            null,
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            200,
+            201,
+            300,
+            301,
+            302
+          ],
+          "enumDescriptions": [
+            "Use the theme declared by the diagram.",
+            "Default",
+            "Neutral gray",
+            "Flagship Terrastruct",
+            "Cool classics",
+            "Mixed berry blue",
+            "Grape soda",
+            "Aubergine",
+            "Colorblind clear",
+            "Vanilla nitro cola",
+            "Orange creamsicle",
+            "Shirley temple",
+            "Earth tones",
+            "Everglade green",
+            "Buttered toast",
+            "Dark mauve",
+            "Dark Flagship Terrastruct",
+            "Terminal",
+            "Terminal Grayscale",
+            "Origami"
+          ],
+          "scope": "resource",
+          "description": "Theme used for D2 previews. Null follows the diagram's theme."
+        },
+        "d2.preview.layout": {
+          "type": "string",
+          "default": "diagram",
+          "enum": [
+            "diagram",
+            "dagre",
+            "elk",
+            "tala"
+          ],
+          "scope": "resource",
+          "description": "Layout engine used for D2 previews."
+        },
+        "d2.preview.sketch": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "enum": [
+            null,
+            false,
+            true
+          ],
+          "enumDescriptions": [
+            "Use the diagram's sketch setting.",
+            "Disable sketch rendering.",
+            "Enable sketch rendering."
+          ],
+          "scope": "resource",
+          "description": "Sketch rendering used for D2 previews. Null follows the diagram."
+        }
+      }
+    },
+    "views": {
+      "xd2-preview-side-panel": [
+        {
+          "type": "webview",
+          "id": "xd2-preview.sidePanelView",
+          "name": "xD2",
+          "icon": "media/side-panel-preview.svg"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "xd2-preview-side-panel",
+          "title": "xD2",
+          "icon": "media/side-panel-preview.svg"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "d2",
+        "aliases": [
+          "D2",
+          "d2"
+        ],
+        "extensions": [
+          ".d2"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@d2lang/d2": "^0.3.0",
+    "@panzoom/panzoom": "^4.6.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/node": "^25.6.0",
+    "@types/vscode": "1.82.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5.2.2",
+    "typescript-eslint": "^8"
+  },
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "icon": "media/d2-preview.png"
+}

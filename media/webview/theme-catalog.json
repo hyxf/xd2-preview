@@ -1,0 +1,22 @@
+[
+  { "label": "diagram", "id": null },
+  { "label": "Default", "id": 0, "group": "浅色" },
+  { "label": "Neutral gray", "id": 1, "group": "浅色" },
+  { "label": "Flagship Terrastruct", "id": 3, "group": "浅色" },
+  { "label": "Cool classics", "id": 4, "group": "浅色" },
+  { "label": "Mixed berry blue", "id": 5, "group": "浅色" },
+  { "label": "Grape soda", "id": 6, "group": "浅色" },
+  { "label": "Aubergine", "id": 7, "group": "浅色" },
+  { "label": "Colorblind clear", "id": 8, "group": "浅色" },
+  { "label": "Vanilla nitro cola", "id": 100, "group": "浅色" },
+  { "label": "Orange creamsicle", "id": 101, "group": "浅色" },
+  { "label": "Shirley temple", "id": 102, "group": "浅色" },
+  { "label": "Earth tones", "id": 103, "group": "浅色" },
+  { "label": "Everglade green", "id": 104, "group": "浅色" },
+  { "label": "Buttered toast", "id": 105, "group": "浅色" },
+  { "label": "Terminal", "id": 300, "group": "浅色" },
+  { "label": "Terminal Grayscale", "id": 301, "group": "浅色" },
+  { "label": "Origami", "id": 302, "group": "浅色" },
+  { "label": "Dark mauve", "id": 200, "group": "深色" },
+  { "label": "Dark Flagship Terrastruct", "id": 201, "group": "深色" }
+]

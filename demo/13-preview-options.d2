@@ -1,0 +1,19 @@
+# 在预览“更多”菜单中可覆盖这些源码默认值
+vars: {
+  d2-config: {
+    layout-engine: dagre
+    theme: 0
+    sketch: false
+  }
+}
+
+source: Diagram source {
+  theme: Theme declared in vars
+  layout: dagre layout
+  sketch: Vector rendering
+}
+
+flow: D2 source options
+flow -> source.theme
+source.theme -> source.layout
+source.layout -> source.sketch

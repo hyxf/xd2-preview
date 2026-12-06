@@ -1,0 +1,47 @@
+# 形状和连接样式、主题可覆盖的填充与批量类
+direction: right
+
+classes: {
+  service: {
+    style: {
+      fill: "#dbeafe"
+      stroke: "#2563eb"
+      stroke-width: 2
+      shadow: true
+      border-radius: 8
+    }
+  }
+  storage: {
+    shape: cylinder
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+  }
+}
+
+api: API service {
+  class: service
+  style.bold: true
+}
+worker: Background worker {
+  class: service
+  style.fill-pattern: dots
+}
+database: Primary database {
+  class: storage
+  style.multiple: true
+}
+archive: Cold archive {
+  shape: cylinder
+  style.fill: "#fef3c7"
+  style.stroke: "#d97706"
+  style.opacity: 0.85
+}
+
+api -> worker: solid
+worker -> database: dashed {
+  style.stroke-dash: 4
+  style.stroke-width: 2
+}
+database -> archive: backup {
+  style.stroke: "#64748b"
+}

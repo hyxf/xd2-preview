@@ -1,0 +1,10 @@
+.vscode-test
+*.vsix
+node_modules
+out
+.vscode-test-web
+pnpm-debug.log*
+.mimosa
+.v2c
+.video_agent
+dist

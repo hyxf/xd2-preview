@@ -1,0 +1,21 @@
+# 时序图：参与者顺序、消息、分组、自消息与备注
+shape: sequence-diagram
+
+browser: Browser
+api: API
+auth: Auth service
+database: Database
+
+browser -> api: POST /orders
+api -> auth: verify token
+auth -> auth: validate claims
+auth -> api: token accepted
+
+Order creation: {
+  shape: edge-group
+  api -> database: INSERT order
+  database -> api: order id
+}
+
+api -> browser: 201 Created
+browser.response: "Save the returned order ID\nfor the next request"

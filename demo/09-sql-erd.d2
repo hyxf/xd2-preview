@@ -1,0 +1,28 @@
+# SQL 表、字段类型、约束及外键
+direction: right
+
+users: Users {
+  shape: sql-table
+  id: int {constraint: primary-key}
+  email: varchar(255) {constraint: unique}
+  display_name: varchar(120)
+}
+
+orders: Orders {
+  shape: sql-table
+  id: int {constraint: primary-key}
+  user_id: int {constraint: foreign-key}
+  status: varchar(32)
+  total_cents: int
+}
+
+order_items: Order items {
+  shape: sql-table
+  order_id: int {constraint: foreign-key}
+  line_number: int {constraint: primary-key}
+  sku: varchar(80)
+  quantity: int
+}
+
+users.id -> orders.user_id
+orders.id -> order_items.order_id

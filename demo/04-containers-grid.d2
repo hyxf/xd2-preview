@@ -1,0 +1,34 @@
+# 嵌套容器、容器标签和网格布局
+direction: right
+
+client: Client tier {
+  label: Browser and mobile clients
+  browser: Web browser
+  mobile: Mobile app
+  browser -> mobile: share session
+}
+
+platform: Platform {
+  api: API gateway {
+    auth: Authentication
+    router: Request router
+    auth -> router
+  }
+  services: Services {
+    users: User service
+    orders: Order service
+    users -> orders: events
+  }
+}
+
+operations: Operations {
+  grid-columns: 2
+  monitoring: Monitoring
+  logging: Central logging
+  tracing: Distributed tracing
+  alerts: On-call alerts
+}
+
+client.browser -> platform.api.router: HTTPS
+platform.services.orders -> operations.logging: audit events
+platform.api.auth -> operations.monitoring: metrics
