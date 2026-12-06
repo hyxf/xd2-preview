@@ -62,18 +62,6 @@ export function activate(context: vscode.ExtensionContext): void {
       ) {
         previewProvider.updateScrollZoom();
       }
-      const optionSections = [
-        'd2.preview.theme',
-        'd2.preview.layout',
-        'd2.preview.sketch',
-      ].filter((section) => event.affectsConfiguration(section));
-      if (optionSections.length > 0) {
-        previewProvider.updatePreviewOptions((sourceUri) =>
-          optionSections.some((section) =>
-            event.affectsConfiguration(section, sourceUri),
-          ),
-        );
-      }
     }),
   );
 }

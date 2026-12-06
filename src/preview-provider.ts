@@ -53,24 +53,14 @@ function scrollZoomStep(): number {
   return Number.isFinite(step) && step >= 0.005 && step <= 0.1 ? step : 0.02;
 }
 
-function previewOptions(
-  sourceUri: vscode.Uri,
-  override: PreviewOverride | undefined,
-): {
+function previewOptions(override: PreviewOverride | undefined): {
   layout?: 'dagre' | 'elk' | 'tala';
   themeID?: number;
   sketch?: boolean;
 } {
-  const config = vscode.workspace.getConfiguration('d2.preview', sourceUri);
-  const layout = override?.layout ?? config.get<string>('layout', 'diagram');
-  const themeID =
-    override && 'theme' in override
-      ? override.theme
-      : config.get<number | null>('theme', null);
-  const sketch =
-    override && 'sketch' in override
-      ? override.sketch
-      : config.get<boolean | null>('sketch', null);
+  const layout = override?.layout;
+  const themeID = override && 'theme' in override ? override.theme : undefined;
+  const sketch = override && 'sketch' in override ? override.sketch : undefined;
   return {
     ...(layout === 'dagre' || layout === 'elk' || layout === 'tala'
       ? { layout }
@@ -295,24 +285,6 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
         enabled,
         step,
       });
-    }
-  }
-
-  public updatePreviewOptions(
-    shouldUpdate?: (sourceUri: vscode.Uri) => boolean,
-  ): void {
-    for (const [source, panel] of this.panels) {
-      const sourceUri = vscode.Uri.parse(source);
-      if (!shouldUpdate || shouldUpdate(sourceUri)) {
-        this.postPreviewOptions(panel, sourceUri);
-      }
-    }
-    if (
-      this.sidePanelSource &&
-      this.sidePanel &&
-      (!shouldUpdate || shouldUpdate(this.sidePanelSource))
-    ) {
-      this.postPreviewOptions(this.sidePanel, this.sidePanelSource);
     }
   }
 
@@ -640,10 +612,7 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
     await target.webview.postMessage({
       command: 'syncState',
       input: renderInput.input,
-      options: previewOptions(
-        document.uri,
-        this.previewOverrides[document.uri.toString()],
-      ),
+      options: previewOptions(this.previewOverrides[document.uri.toString()]),
       sourceUri: document.uri.toString(),
       sourceRevision: revision,
     });
@@ -901,10 +870,7 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
   ): void {
     void target.webview.postMessage({
       command: 'updateOptions',
-      options: previewOptions(
-        sourceUri,
-        this.previewOverrides[sourceUri.toString()],
-      ),
+      options: previewOptions(this.previewOverrides[sourceUri.toString()]),
       sourceUri: sourceUri.toString(),
       sourceRevision: this.syncRevisions.get(target.webview) ?? 0,
     });
