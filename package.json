@@ -1,7 +1,7 @@
 {
   "name": "d2-preview",
   "displayName": "xD2",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "A lightweight VS Code D2 diagram preview for .d2 files.",
   "categories": [
     "Visualization"
