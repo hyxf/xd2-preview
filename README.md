@@ -43,7 +43,9 @@
 
 ## 引擎与离线支持
 
-扩展打包 [`@d2lang/d2`](https://www.npmjs.com/package/@d2lang/d2) 的浏览器运行时、WebAssembly 引擎和 Web Worker。预览不调用 CDN。D2.js 的许可证为 MPL-2.0；许可证和第三方声明包含在 VSIX 的 `out/licenses/` 目录。
+图表语言和引擎由 [D2 上游项目](https://github.com/d2lang/d2)维护。本扩展使用上游的 [D2.js](https://www.d2lang.com/tour/d2js/) 浏览器运行时，通过 [`@d2lang/d2`](https://www.npmjs.com/package/@d2lang/d2) 在 Webview 中调用 WebAssembly 引擎；当前项目固定使用 `0.3.0`。升级引擎时请检查 [D2 发布说明](https://github.com/d2lang/d2/releases)及 D2.js 文档，并确认预览、导入和导出行为与新版本兼容。
+
+WebAssembly 引擎、Worker 和运行时代码随扩展打包，预览不调用 CDN，离线可用，也不要求单独安装 D2 CLI。D2.js 的许可证为 MPL-2.0；许可证和第三方声明包含在 VSIX 的 `out/licenses/` 目录。
 
 ## 开发
 
