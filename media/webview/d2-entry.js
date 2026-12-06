@@ -194,8 +194,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const render = async () => {
     const version = ++renderVersion;
     try {
-      const svgText = await d2.renderSVG(renderInput, {
+      const compiled = await d2.compile(renderInput, {
         ...renderOptions,
+      });
+      if (version !== renderVersion) return;
+      const svgText = await d2.render(compiled.diagram, {
+        ...compiled.renderOptions,
         center: true,
         salt: `preview-${version}`,
       });
